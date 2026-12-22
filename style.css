@@ -1,0 +1,1196 @@
+/* intensidade dos movimentos: 1 = animado, 0 = parado (a transição faz o "pause" suave) */
+@property --mov {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+/* cores do azul da seção do celular (registradas para poder fazer transição) */
+@property --bz-a {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: rgba(6, 69, 121, .78);
+}
+
+@property --bz-b {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: rgba(21, 135, 214, .62);
+}
+
+@property --bz-v {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: rgba(255, 255, 255, .14);
+}
+
+:root {
+  --blue: #064579;
+  --blue-2: #1587d6;
+  --teal: #19c3b1;
+  --ink: #10263a;
+  --hl: #8fe0ff;
+  /* destaque sobre o fundo azul */
+  --peek: 100px;
+  /* quanto do conteúdo aparece embaixo do hero */
+  --escala: 1;
+}
+
+/* esconde a scrollbar nativa só quando a custom está ativa */
+html.custom-scroll {
+  scrollbar-width: none;
+}
+
+html.custom-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* scrollbar custom: flutua por cima do conteúdo */
+#scrollbar {
+  position: fixed;
+  top: env(safe-area-inset-top, 0px);
+  right: env(safe-area-inset-right, 0px);
+  bottom: env(safe-area-inset-bottom, 0px);
+  width: 18px;
+  z-index: 50;
+  pointer-events: none;
+  transition: opacity .3s;
+}
+
+/* área de hover/toque fixa e invisível */
+#scrollbar-thumb {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 18px;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  /* o arraste não vira rolagem da página */
+}
+
+/* parte visível: é ela que muda de tamanho */
+#scrollbar-thumb::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 7px;
+  width: 8px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--blue-2), var(--blue));
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .6);
+  opacity: .55;
+  transition: opacity .2s, width .2s, right .2s;
+}
+
+#scrollbar-thumb.dragging {
+  cursor: grabbing;
+}
+
+#scrollbar-thumb.dragging::before {
+  width: 16px;
+  right: 3px;
+  opacity: 1;
+  background: linear-gradient(180deg, var(--teal), var(--blue-2));
+}
+
+/* hover só onde existe mouse (no toque ele "gruda" depois de um tap) */
+@media (hover: hover) and (pointer: fine) {
+  #scrollbar-thumb:hover::before {
+    width: 16px;
+    right: 3px;
+    opacity: 1;
+    background: linear-gradient(180deg, var(--teal), var(--blue-2));
+  }
+}
+
+/* celular/tablet: aparece ao rolar e some depois */
+@media (hover: none),
+(pointer: coarse) {
+  #scrollbar {
+    opacity: 0;
+  }
+
+  #scrollbar.active {
+    opacity: 1;
+  }
+
+  /* escondida, não pode capturar toques da borda da tela */
+  #scrollbar:not(.active) #scrollbar-thumb {
+    pointer-events: none;
+  }
+
+  /* área de toque: 44px é o tamanho mínimo recomendado para alvos de toque */
+  #scrollbar-thumb {
+    width: 44px;
+  }
+
+  /* visual continua fino, só um pouco mais afastado da borda */
+  #scrollbar-thumb::before {
+    width: 5px;
+    right: 2px;
+    opacity: .85;
+  }
+
+  #scrollbar-thumb.dragging::before {
+    width: 8px;
+    right: 6px;
+  }
+}
+
+/* 1. Remove/Anula o efeito padrão em todo o site (opcional, se quiser garantir que o resto fique padrão) */
+::selection {
+  background: transparent;
+  /* ou mantenha o padrão do navegador se preferir */
+  color: inherit;
+}
+
+/* 2. Aplica a cor personalizada apenas nos elementos desejados */
+h1::selection,
+h2::selection,
+h3::selection,
+h4::selection,
+h5::selection,
+h6::selection,
+p::selection {
+  background-color: var(--ink);
+  /* Cor de fundo da seleção (ex: Pink) */
+  color: var(--hl);
+  /* Cor do texto selecionado */
+}
+
+img {
+  -webkit-user-drag: none;
+  user-drag: none;
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  overflow-anchor: none;
+  transition: --mov .9s ease;
+}
+
+html,
+body {
+  width: 100%;
+  min-height: 100vh;
+  font-family: 'Atkinson Hyperlegible', Arial, Helvetica, sans-serif;
+  font-size: 17px;
+  color: var(--ink);
+}
+
+body {
+  background: #eaf3fb;
+  overflow-x: hidden;
+  text-align: center;
+}
+
+/* mapa fixo (funciona também no iOS, onde background-attachment: fixed falha) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background: url('assets/images/mapa.webp') center / cover no-repeat;
+}
+
+/* véu suave com aurora lenta */
+.bg-glow {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(6, 69, 121, .25));
+}
+
+.bg-glow::before,
+.bg-glow::after {
+  content: "";
+  position: absolute;
+  width: 55vmax;
+  height: 55vmax;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: .35;
+}
+
+.bg-glow::before {
+  background: var(--blue-2);
+  top: -22vmax;
+  left: -15vmax;
+  animation: drift 18s ease-in-out infinite alternate;
+}
+
+.bg-glow::after {
+  background: var(--teal);
+  bottom: -28vmax;
+  right: -15vmax;
+  animation: drift 24s ease-in-out infinite alternate-reverse;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- ÍCONES (aparecem, ficam um tempo e somem em outro lugar) ---------- */
+#icons-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.icons {
+  position: absolute;
+  opacity: 0;
+  transform: scale(.55) translateY(14px);
+  transition:
+    opacity var(--fade, 1s) ease,
+    transform var(--fade, 1s) cubic-bezier(.34, 1.56, .64, 1);
+  /* leve "pop" ao surgir */
+  filter: drop-shadow(0 6px 10px rgba(6, 69, 121, .3));
+}
+
+.icons.on {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+/* ---------- HERO ---------- */
+#div-logo-instalar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 22px;
+  width: 100%;
+  min-height: calc(100svh - var(--peek));
+  padding: 24px 20px;
+}
+
+#logo {
+  width: min(300px, 72vw);
+  margin-bottom: clamp(18px, 5svh, 40px);
+  filter: drop-shadow(0 0 14px #fff) drop-shadow(0 10px 24px rgba(6, 69, 121, .3));
+  animation: enter .9s cubic-bezier(.2, .9, .2, 1) both, bob 6s ease-in-out .9s infinite;
+}
+
+#install,
+#forms {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  width: min(86vw, 320px);
+  min-height: 58px;
+  padding: 16px 28px;
+  border-radius: 1000px;
+  text-decoration: none;
+  font-size: 1.1rem;
+  font-weight: 700;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#install {
+  position: relative;
+  min-height: 62px;
+  transition: background .3s, box-shadow .3s;
+  background: linear-gradient(135deg, var(--blue), #0a5da3);
+  color: #fff;
+  box-shadow: 0 14px 30px -8px rgba(6, 69, 121, .6), inset 0 1px 0 rgba(255, 255, 255, .25);
+  animation: enter .9s .25s cubic-bezier(.2, .9, .2, 1) both, installAnimation 4s 1.2s infinite;
+}
+
+#install:hover {
+  background: linear-gradient(135deg, #0a5da3, var(--blue-2));
+}
+
+/* anel que se expande junto do pulso */
+#install::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  animation: ring 4s 1.2s infinite;
+  pointer-events: none;
+}
+
+/* botão secundário */
+#forms {
+  background: linear-gradient(135deg, #f7f2ff, #dde4ff);
+  border: 3px solid #7348B9;
+  color: #4a2a80;
+  box-shadow: 0 12px 28px -8px rgba(115, 72, 185, .5), inset 0 1px 0 #fff;
+  transition: background .25s, transform .25s;
+  animation: enter .9s .45s cubic-bezier(.2, .9, .2, 1) both;
+  min-height: 54px;
+  width: min(80vw, 290px);
+}
+
+#forms:hover {
+  background: linear-gradient(135deg, #efe5ff, #cdd8ff);
+}
+
+#forms img {
+  width: 24px;
+  animation: formsShake 4s 1.2s infinite;
+}
+
+#install:focus-visible,
+#forms:focus-visible,
+footer a:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--blue);
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(.92);
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translate(calc(12vmax * var(--mov)), calc(8vmax * var(--mov))) scale(calc(1 + .15 * var(--mov)));
+  }
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(calc(-25px * var(--mov)));
+  }
+}
+
+@keyframes ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(21, 135, 214, calc(.6 * var(--mov)));
+  }
+
+  40%,
+  100% {
+    box-shadow: 0 0 0 calc(28px * var(--mov)) rgba(21, 135, 214, 0);
+  }
+}
+
+@keyframes installAnimation {
+
+  0%,
+  20%,
+  40%,
+  100% {
+    transform: scale(1);
+  }
+
+  10%,
+  30% {
+    transform: scale(calc(1 + .15 * var(--mov)));
+  }
+}
+
+@keyframes formsShake {
+
+  0%,
+  40%,
+  60%,
+  100% {
+    transform: none;
+  }
+
+  44% {
+    transform: rotate(-14deg) scale(1.3);
+  }
+
+  48% {
+    transform: rotate(12deg) scale(1.3);
+  }
+
+  52% {
+    transform: rotate(-8deg) scale(1.2);
+  }
+
+  56% {
+    transform: rotate(5deg) scale(1.1);
+  }
+}
+
+/* ---------- FADE IN AO ROLAR (mesmo efeito da logo e dos botões) ---------- */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(30px) scale(.92);
+  transition: opacity .9s cubic-bezier(.2, .9, .2, 1), transform .9s cubic-bezier(.2, .9, .2, 1);
+}
+
+.js .reveal.visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- CONTEÚDO: "sheet" que sobe sobre o hero, como num app ---------- */
+main {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  text-align: left;
+}
+
+/* seções brancas (vidro fosco) */
+.sheet {
+  width: 100%;
+  padding: 32px 22px 56px;
+  background: rgba(255, 255, 255, .25);
+  backdrop-filter: blur(18px) saturate(1.4);
+  transition: background-color .8s ease, backdrop-filter .8s ease;
+}
+
+/* zona azul: começa o main, com a frase de chamada + celular animado */
+.blue-zone {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0) 65%, var(--bz-v)),
+    linear-gradient(165deg, var(--bz-a), var(--bz-b));
+  transition: --bz-a .8s ease, --bz-b .8s ease, --bz-v .8s ease, backdrop-filter .8s ease, opacity .35s ease;
+  backdrop-filter: blur(18px) saturate(1.4);
+  border-radius: 32px 32px 0 0;
+  box-shadow: 0 -16px 50px -10px rgba(6, 69, 121, .4);
+  color: #fff;
+  border-top: 1px solid #fff;
+}
+
+/* frase de chamada: sem fundo, sobre a imagem do site */
+.intro {
+  padding: 28px 22px 36px;
+}
+
+.sobre {
+  padding-top: 48px;
+}
+
+main .content {
+  max-width: 62ch;
+  margin: 0 auto;
+}
+
+/* chamada principal (a que aparece espiando embaixo do hero) */
+.intro p {
+  font-size: 1rem;
+  line-height: 1.5;
+  font-weight: 700;
+  color: var(--blue);
+  text-align: center;
+  text-wrap: balance;
+  padding: 10px;
+  background: rgba(255, 255, 255, .25);
+  backdrop-filter: blur(18px) saturate(1.4);
+  border-radius: 32px;
+  border: 1px solid #fff;
+}
+
+.js .intro p.reveal {
+  transition: opacity .9s cubic-bezier(.2, .9, .2, 1), transform .9s cubic-bezier(.2, .9, .2, 1),
+    background-color .8s ease, backdrop-filter .8s ease;
+}
+
+main h1,
+main h2 {
+  line-height: 1.1;
+  color: var(--blue);
+  margin-bottom: 24px;
+  padding-left: 14px;
+}
+
+main h1 {
+  font-size: clamp(1.8rem, 7.5vw, 3rem);
+  text-align: center;
+}
+
+main h2 {
+  font-size: clamp(1.35rem, 5vw, 2rem);
+  border-left: 6px solid var(--teal);
+}
+
+.sobre p {
+  margin: 0 0 20px;
+  font-size: 1.0625rem;
+  /* 17px: confortável no celular */
+  line-height: 1.7;
+  hyphens: auto;
+}
+
+/* ---------- SEÇÃO AZUL: celular que gira com o scroll ---------- */
+.showcase {
+  position: relative;
+  height: 320svh;
+  /* quanto mais alto, mais "lento" o scroll da animação */
+}
+
+.showcase-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  padding: 0;
+}
+
+/* caixa com proporção fixa: texto (em %) e canvas escalam juntos */
+.showcase-box {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  height: 100%;
+}
+
+#phone-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.phrases {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.showcase p.phrase {
+  --o: 0;
+  --t: 0px;
+  position: absolute;
+  top: 50%;
+  translate: 0 -100%;
+  width: 36%;
+  margin: 0;
+  font-size: 2.8cqw;
+  line-height: 1.2;
+  font-weight: 700;
+  text-wrap: balance;
+  text-align: center;
+  text-shadow: 0 2px 18px rgba(3, 30, 55, .55);
+  opacity: var(--o);
+  transform: translateY(var(--t));
+  will-change: opacity, transform;
+}
+
+/* o celular fica à direita na 1ª frase e à esquerda na 2ª */
+#frase-1 {
+  left: 15%;
+}
+
+#frase-2 {
+  right: 15%;
+  text-align: right;
+}
+
+/* destaque: cor + peso + sublinhado (não depende só da cor) */
+.hl {
+  color: var(--hl);
+  text-decoration: underline;
+  text-decoration-thickness: .1em;
+  text-underline-offset: .16em;
+  text-decoration-color: rgba(143, 224, 255, .65);
+}
+
+.voltar-topo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  width: min(86vw, 260px);
+  min-height: 54px;
+  margin: 32px auto 0;
+  border: 2px solid var(--blue);
+  border-radius: 1000px;
+  background: rgba(255, 255, 255, .85);
+  color: var(--blue);
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background .25s;
+  -webkit-tap-highlight-color: transparent;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.voltar-topo:hover {
+  background: #fff;
+}
+
+.voltar-topo:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--blue);
+}
+
+/* ---------- FOOTER ---------- */
+footer {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 36px 20px calc(32px + env(safe-area-inset-bottom, 0px));
+  background: #0b2236;
+  color: #fff;
+}
+
+footer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--blue-2), var(--teal));
+}
+
+footer .contato {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: 100px;
+  background: rgba(255, 255, 255, .12);
+  color: #fff;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 700;
+  transition: background .2s;
+  max-width: 100%;
+  justify-content: center;
+}
+
+footer .contato:hover {
+  background: rgba(255, 255, 255, .24);
+}
+
+footer .contato img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+footer .contato span {
+  overflow-wrap: anywhere;
+}
+
+footer p {
+  font-size: .85rem;
+  line-height: 1.5;
+  opacity: .7;
+}
+
+/* ---------- DIÁLOGO DE INSTALAÇÃO ---------- */
+#dialog-instalar {
+  margin: auto;
+  padding: 0;
+  border: none;
+  background: transparent;
+  width: min(90vw, 380px);
+  color: var(--ink);
+  overflow: visible;
+}
+
+#dialog-instalar[open] {
+  animation: dialogIn .35s cubic-bezier(.2, .9, .2, 1);
+}
+
+#dialog-instalar::backdrop {
+  background: rgba(6, 69, 121, .35);
+  backdrop-filter: blur(6px);
+}
+
+#dialog-instalar[open]::backdrop {
+  animation: fadeIn .3s ease;
+}
+
+.dialog-box {
+  padding: 32px 24px 24px;
+  background: rgba(255, 255, 255, .6);
+  backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid #fff;
+  border-radius: 28px;
+  box-shadow: 0 30px 80px -20px rgba(6, 69, 121, .55);
+  text-align: center;
+}
+
+.dialog-icone {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--blue), var(--blue-2));
+  color: #fff;
+  font-size: 1.9rem;
+  font-weight: 700;
+  box-shadow: 0 10px 24px -8px rgba(6, 69, 121, .6);
+}
+
+.dialog-box h2 {
+  margin-bottom: 12px;
+  font-size: 1.4rem;
+  line-height: 1.2;
+  color: var(--blue);
+  text-wrap: balance;
+}
+
+.dialog-box p {
+  margin-bottom: 24px;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.dialog-box button {
+  width: 100%;
+  min-height: 54px;
+  border: none;
+  border-radius: 1000px;
+  background: linear-gradient(135deg, var(--blue), #0a5da3);
+  color: #fff;
+  font-family: inherit;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 14px 30px -8px rgba(6, 69, 121, .6), inset 0 1px 0 rgba(255, 255, 255, .25);
+  transition: background .3s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dialog-box button:hover {
+  background: linear-gradient(135deg, #0a5da3, var(--blue-2));
+}
+
+.dialog-box button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--blue);
+}
+
+
+/* ---------- TAMANHO DO TEXTO (A- / A+) ---------- */
+html[data-fonte="2"] {
+  --escala: 1.12;
+}
+
+html[data-fonte="3"] {
+  --escala: 1.25;
+}
+
+html,
+body {
+  font-size: calc(17px * var(--escala));
+}
+
+@media (min-width: 700px) {
+
+  html,
+  body {
+    font-size: calc(18px * var(--escala));
+  }
+
+  .showcase p.phrase {
+    font-size: calc(2.8cqw * var(--escala));
+  }
+}
+
+/* ---------- BOTÕES FLUTUANTES (canto inferior esquerdo) ---------- */
+/* cores estimadas a partir das telas do app: ajuste aqui se quiser */
+
+.acess {
+  --fab-forte: #2f8cb0;
+  --fab-suave: #98cbde;
+  --fab-texto: #0b4a63;
+  position: fixed;
+  left: calc(14px + env(safe-area-inset-left, 0px));
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  z-index: 60;
+  display: grid;
+  grid-template-columns: auto auto auto;
+  gap: 10px;
+}
+
+.acess button {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fab-suave);
+  color: var(--fab-texto);
+  font: 700 18px/1 'Atkinson Hyperlegible', Arial, Helvetica, sans-serif;
+  cursor: pointer;
+  box-shadow: 0 6px 14px -2px rgba(6, 69, 121, .45);
+}
+
+.acess .forte {
+  background: var(--fab-forte);
+  color: #fff;
+}
+
+/* posições: menu embaixo à esquerda, fontes à direita, pausa em cima */
+.acess .menu { grid-column: 1; grid-row: 2; position: relative; z-index: 2; }
+.acess button:nth-child(1) { grid-column: 2; grid-row: 2; transform: translateX(-62px) scale(.5); }
+.acess button:nth-child(2) { grid-column: 3; grid-row: 2; transform: translateX(-124px) scale(.5); }
+.acess button:nth-child(3) { grid-column: 1; grid-row: 1; transform: translateY(62px) scale(.5); }
+
+/* fechado: invisíveis e sem capturar toque ou foco */
+.acess button:not(.menu) {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .2s ease, transform .25s ease, visibility 0s .25s;
+}
+
+/* aberto: surgem de trás do botão, um após o outro */
+.acess.aberto button:not(.menu) {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transition: opacity .25s ease var(--d, 0s), transform .35s cubic-bezier(.34, 1.56, .64, 1) var(--d, 0s), visibility 0s var(--d, 0s);
+}
+
+.acess.aberto button:nth-child(1) { --d: 0s; }
+.acess.aberto button:nth-child(2) { --d: .06s; }
+.acess.aberto button:nth-child(3) { --d: .12s; }
+
+/* ícones do botão do menu */
+.acess .menu svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.acess .menu .ic-acess circle {
+  fill: currentColor;
+  stroke: none;
+}
+
+.acess .menu .ic-x { display: none; }
+.acess.aberto .menu .ic-acess { display: none; }
+.acess.aberto .menu .ic-x { display: block; }
+
+/* no limite (menor ou maior tamanho): cinza, como no app */
+.acess button[aria-disabled="true"] {
+  background: #e0e0e0;
+  color: #7b7b7b;
+  box-shadow: 0 4px 10px -2px rgba(0, 0, 0, .2);
+  cursor: default;
+}
+
+.acess button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--blue);
+}
+
+.acess svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+/* no limite (menor ou maior tamanho): cinza, como no app */
+.acess button[aria-disabled="true"] {
+  background: #e0e0e0;
+  color: #7b7b7b;
+  box-shadow: 0 4px 10px -2px rgba(0, 0, 0, .2);
+  cursor: default;
+}
+
+.acess button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--blue);
+}
+
+.acess svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+/* ---------- MODO SEM ANIMAÇÕES ---------- */
+html.lite {
+  scroll-behavior: auto;
+  --mov: 0;
+  /* os movimentos "desaceleram" até zero */
+}
+
+/* só corta de vez depois que a desaceleração terminou (classe .parado, via JS) */
+html.lite.parado *,
+html.lite.parado *::before,
+html.lite.parado *::after {
+  animation: none !important;
+}
+
+/* transições só ficam desligadas em repouso; durante a troca (.trocando) elas valem */
+html.lite:not(.trocando) *,
+html.lite:not(.trocando) *::before,
+html.lite:not(.trocando) *::after {
+  transition: none !important;
+}
+
+/* os ícones sempre têm o fade suave */
+html.lite .icons {
+  transition: opacity 1s ease, transform 1s cubic-bezier(.34, 1.56, .64, 1) !important;
+}
+
+html.lite .reveal {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* a seção do celular vira uma tela só (o JS troca esta classe no meio do fade) */
+html.lite-layout .showcase {
+  height: auto;
+}
+
+html.lite-layout .showcase-stage {
+  position: relative;
+}
+
+/* vidro fosco "esvazia" suavemente (blur(0) interpola; "none" não) */
+html.lite .sheet,
+html.lite .intro p {
+  backdrop-filter: blur(0px) saturate(1);
+  background: rgba(255, 255, 255, .82);
+}
+
+html.lite .blue-zone {
+  --bz-a: rgba(6, 69, 121, .8);
+  --bz-b: rgba(21, 135, 214, .65);
+  --bz-v: rgba(255, 255, 255, 0);
+  backdrop-filter: blur(0px) saturate(1);
+}
+
+/* crossfade do conteúdo da seção do celular */
+#phone-canvas,
+.phrases {
+  transition: opacity .6s ease;
+}
+
+.showcase-box.xf #phone-canvas,
+.showcase-box.xf .phrases {
+  opacity: 0;
+  transition: none;
+}
+
+.xf-foto {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* ---------- PARA QUEM É (cartões com os ícones) ---------- */
+.publico {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+  margin: 0 0 28px;
+  list-style: none;
+}
+
+.publico li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 18px 12px;
+  text-align: center;
+  background: rgba(255, 255, 255, .5);
+  border: 1px solid #fff;
+  border-radius: 24px;
+  box-shadow: 0 10px 24px -14px rgba(6, 69, 121, .5);
+}
+
+.publico img {
+  width: 56px;
+  height: 56px;
+  margin-bottom: 4px;
+  object-fit: contain;
+}
+
+.publico strong {
+  font-size: 1.1rem;
+  line-height: 1.1;
+  color: var(--blue);
+}
+
+.publico span {
+  font-size: .875rem;
+  line-height: 1.35;
+}
+
+/* ---------- TECNOLOGIAS (OpenStreetMap e Gemini) ---------- */
+.tecnologias {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+  margin: 0 0 20px;
+  list-style: none;
+}
+
+.tecnologias li {
+  display: flex;
+  justify-content: center;
+  /* novo */
+  align-items: center;
+  gap: 10px;
+  padding: 8px 18px 8px 10px;
+  border-radius: 100px;
+  background: rgba(255, 255, 255, .55);
+  border: 1px solid #fff;
+  color: var(--blue);
+  font-size: .95rem;
+  font-weight: 700;
+}
+
+.tecnologias img {
+  width: 35px;
+  object-fit: contain;
+}
+
+/* trava a rolagem do site enquanto o diálogo está aberto */
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
+@keyframes dialogIn {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(.94);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+/* depois do 1º uso do pause/play, a animação de entrada não repete; só os loops continuam */
+html.entrou #logo {
+  animation: bob 6s ease-in-out infinite;
+}
+
+html.entrou #install {
+  animation: installAnimation 4s infinite;
+}
+
+html.entrou #install::before {
+  animation: ring 4s infinite;
+}
+
+html.entrou #forms {
+  animation: none;
+}
+
+html.entrou #forms img {
+  animation: formsShake 4s infinite;
+}
+
+/* ---------- CELULAR: texto acima, imagens abaixo, conjunto centralizado ---------- */
+@media (max-width: 699px) {
+  .showcase-box {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2svh;
+    padding: 5svh 16px 4svh;
+  }
+
+  /* as duas frases ocupam o mesmo lugar (uma some enquanto a outra aparece) */
+  .phrases {
+    position: static;
+    display: grid;
+    align-items: center;
+    flex: 0 0 auto;
+  }
+
+  .showcase p.phrase {
+    grid-area: 1 / 1;
+    position: static;
+    translate: none;
+    width: auto;
+    padding: 0 8px;
+    font-size: clamp(1.25rem, 5.8vw, 1.6rem);
+    text-align: center;
+  }
+
+  #frase-1,
+  #frase-2 {
+    text-align: center;
+  }
+
+  /* o canvas usa todo o espaço que sobra embaixo do texto */
+  #phone-canvas {
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    height: auto;
+  }
+}
+
+/* ---------- TELAS MAIORES ---------- */
+@media (min-width: 700px) {
+
+  :root {
+    --peek: 100px;
+  }
+
+  .sheet {
+    padding: 56px 40px 80px;
+  }
+
+  .intro {
+    padding: 48px 40px 56px;
+  }
+
+  .intro p {
+    font-size: 1.4rem;
+  }
+
+  .sobre p {
+    text-align: justify;
+  }
+
+  #logo {
+    width: 340px;
+  }
+
+  .showcase {
+    height: 700svh;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  #div-logo-instalar {
+    min-height: auto;
+    padding: 40px 20px 60px;
+  }
+}

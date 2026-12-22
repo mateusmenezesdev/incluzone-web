@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#064579">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="shortcut icon" href="assets/images/favicon.ico" type="image/x-icon">
+    <meta name="description"
+        content="Encontre e registre vagas acessíveis no mapa. Baixe o app IncluZone e ajude a construir uma cidade mais inclusiva.">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:site_name" content="IncluZone">
+    <meta property="og:title" content="IncluZone — acessibilidade mais perto de todos">
+    <meta property="og:description"
+        content="Encontre vagas acessíveis direto no mapa e registre novas vagas. Baixe o app e dê sua opinião!">
+    <meta property="og:url" content="https://incluzone.vercel.app/">
+    <meta property="og:image" content="https://incluzone.vercel.app/assets/images/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Logo do IncluZone">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>IncluZone</title>
+</head>
+
+<body>
+    <div class="bg-glow" aria-hidden="true"></div>
+    <div id="icons-layer" aria-hidden="true"></div>
+
+    <section id="div-logo-instalar">
+        <img src="assets/images/logo-titulo.webp" draggable="false" alt="IncluZone" id="logo">
+        <a href="https://github.com/incluzone/incluzone-site/releases/download/v1.0/app-release.apk"
+            id="install">Instalar app</a>
+        <a href="https://docs.google.com/forms/d/e/1FAIpQLSftVEBANMn_6pWnIlIm8Iv4GlEFfC7IJq6-WEtoR_Gz9XG2Qg/viewform"
+            target="_blank" rel="noopener" id="forms">
+            <img src="assets/images/forms-logo.webp" alt="">
+            Acessar Forms
+        </a>
+    </section>
+
+    <main>
+        <!-- 1) Frase de chamada: sem fundo, direto sobre a imagem do site -->
+        <section class="intro">
+            <div class="content">
+                <p class="reveal">Baixe o aplicativo, experimente todas as funcionalidades e compartilhe sua
+                    opinião no formulário!</p>
+            </div>
+        </section>
+
+        <!-- 2) AZUL: celular animado pelo scroll -->
+        <div class="blue-zone">
+            <section class="showcase" id="showcase" aria-labelledby="showcase-titulo">
+                <h2 id="showcase-titulo" class="sr-only">O IncluZone em ação</h2>
+                <div class="showcase-stage">
+                    <div class="showcase-box reveal">
+                        <div class="phrases">
+                            <p class="phrase" id="frase-1">Encontre <span class="hl">vagas acessíveis</span> <br> direto
+                                no
+                                mapa</p>
+                            <p class="phrase" id="frase-2">Registre vagas e construa uma cidade <span class="hl">mais
+                                    inclusiva</span></p>
+                        </div>
+                        <canvas id="phone-canvas" role="img"
+                            aria-label="Celular com o aplicativo IncluZone girando e mostrando suas telas"></canvas>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- 3) BRANCO: texto completo -->
+        <section class="sheet sobre" id="sobre">
+            <div class="content">
+                <h1 class="reveal">Sobre o IncluZone</h1>
+
+                <h2 class="reveal">Acessibilidade começa com informação.</h2>
+
+                <p class="reveal">
+                    O IncluZone é uma plataforma desenvolvida para facilitar a localização e o registro de vagas
+                    reservadas
+                    e pontos de acessibilidade urbana, reunindo informações em um mapa interativo de forma simples,
+                    rápida e
+                    acessível.
+                </p>
+
+                <p class="reveal">
+                    O projeto busca contribuir para uma cidade mais inclusiva, permitindo que informações sobre vagas
+                    destinadas a pessoas com deficiência (PcD), idosos, gestantes e pessoas com Transtorno do Espectro
+                    Autista (TEA) sejam encontradas com mais facilidade.
+                </p>
+
+                <ul class="publico reveal" aria-label="Quem pode usar as vagas reservadas">
+                    <li><img src="assets/images/pcd-icon.webp" alt=""><strong>PcD</strong><span>Pessoas com
+                            deficiência</span></li>
+                    <li><img src="assets/images/idoso-icon.webp" alt=""><strong>Idosos</strong><span>Vagas para pessoas
+                            idosas</span></li>
+                    <li><img src="assets/images/gestante-icon.webp" alt=""><strong>Gestantes</strong><span>Vagas para
+                            gestantes</span></li>
+                    <li><img src="assets/images/autista-icon.webp" alt=""><strong>TEA</strong><span>Transtorno do
+                            Espectro Autista</span></li>
+                </ul>
+
+                <h2 class="reveal">Como funciona?</h2>
+
+                <p class="reveal">
+                    Por meio do aplicativo, o usuário pode visualizar as vagas cadastradas diretamente no mapa, utilizar
+                    filtros de acordo com o tipo de vaga e consultar informações como localização, endereço e imagem do
+                    local.
+                </p>
+
+                <p class="reveal">
+                    Também é possível contribuir com a plataforma realizando o pré-registro de novas vagas, ajudando a
+                    manter o mapa cada vez mais completo.
+                </p>
+
+                <h2 class="reveal">Tecnologia a favor da acessibilidade</h2>
+
+                <p class="reveal">O IncluZone utiliza diferentes tecnologias para tornar a experiência mais segura e
+                    eficiente.</p>
+
+                <p class="reveal">
+                    OpenStreetMap é utilizado para a visualização e localização dos pontos no mapa, enquanto a
+                    Inteligência
+                    Artificial Gemini auxilia na análise das imagens enviadas durante o cadastro de uma vaga.
+                </p>
+
+                <p class="reveal">
+                    O sistema também conta com recursos como login com Google, geolocalização e armazenamento de
+                    informações, proporcionando uma experiência mais prática aos usuários.
+                </p>
+
+                <ul class="tecnologias reveal" aria-label="Tecnologias utilizadas">
+                    <li><img src="assets/images/openstreetmap-logo.webp" alt="">OpenStreetMap</li>
+                    <li><img src="assets/images/gemini-logo.webp" alt="">Gemini</li>
+                    <li><img src="assets/images/google-logo.webp" alt="">Google</li>
+                </ul>
+
+                <h2 class="reveal">Pensado para ser acessível</h2>
+
+                <p class="reveal">
+                    A interface foi desenvolvida buscando uma navegação simples e intuitiva, incluindo recursos como
+                    ajuste
+                    do tamanho da fonte, contraste adequado, ícones de fácil identificação e organização visual.
+                </p>
+
+                <p class="reveal">Assim, pessoas com diferentes necessidades podem utilizar o aplicativo com maior
+                    facilidade.</p>
+
+                <h2 class="reveal">Nosso objetivo</h2>
+
+                <p class="reveal">
+                    Mais do que mostrar pontos em um mapa, o IncluZone busca centralizar informações sobre
+                    acessibilidade
+                    urbana e incentivar a participação colaborativa dos usuários.
+                </p>
+
+                <p class="reveal">IncluZone — acessibilidade mais perto de todos.</p>
+
+                <button type="button" class="voltar-topo reveal">
+                    <span aria-hidden="true">↑</span> Voltar ao topo
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <a href="https://www.instagram.com/incluzone.tcc/" target="_blank" rel="noopener" id="instagram-link"
+            class="contato">
+            <img src="assets/images/instagram-logo.webp" alt="">
+            <span>@incluzone.tcc</span>
+        </a>
+        <a href="mailto:incluzoneapp+suporte@gmail.com" id="email-link" class="contato">
+            <img src="assets/images/gmail-logo.webp" alt="">
+            <span>incluzoneapp+suporte@gmail.com</span>
+        </a>
+        <p>© 2026 IncluZone. Todos os direitos reservados.</p>
+    </footer>
+
+    <dialog id="dialog-instalar" aria-labelledby="dialog-titulo" aria-describedby="dialog-texto">
+        <div class="dialog-box">
+            <div class="dialog-icone" aria-hidden="true">!</div>
+            <h2 id="dialog-titulo"></h2>
+            <p id="dialog-texto"></p>
+            <form method="dialog">
+                <button type="submit">Entendi</button>
+            </form>
+        </div>
+    </dialog>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
