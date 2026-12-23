@@ -1,25 +1,29 @@
-# IncluZone — Site de Divulgação
+<p align="right">
+  <strong>🇺🇸 English</strong> | <a href="./README.pt-br.md">🇧🇷 Ler em Português</a>
+</p>
 
-> **Acessibilidade mais perto de todos.**
+# IncluZone — Landing Page
 
-[![Acessar Site](https://img.shields.io/badge/Acessar_Site-064579?style=for-the-badge&logo=vercel&logoColor=white)](https://incluzone.vercel.app/)
+> **Accessibility closer to everyone.**
+
+[![Live Website](https://img.shields.io/badge/Live_Website-064579?style=for-the-badge&logo=vercel&logoColor=white)](https://incluzone.vercel.app/)
 [![Instagram](https://img.shields.io/badge/Instagram-E4405F?style=for-the-badge&logo=instagram&logoColor=white)](https://www.instagram.com/incluzone.tcc/)
-[![Repositório do App](https://img.shields.io/badge/App_Flutter-02569B?style=for-the-badge&logo=flutter&logoColor=white)](https://github.com/mateusmenezesdev/incluzone-app)
+[![Flutter App](https://img.shields.io/badge/Flutter_App-02569B?style=for-the-badge&logo=flutter&logoColor=white)](https://github.com/mateusmenezesdev/incluzone-app)
 
-Landing page oficial do **IncluZone**, desenvolvida como parte do Trabalho de Conclusão de Curso (TCC) em Desenvolvimento de Sistemas pela **Etec**. O site apresenta a proposta do aplicativo de mapeamento de vagas acessíveis, centraliza o download do APK para Android e direciona usuários para o formulário de avaliação.
-
----
-
-## ✨ Destaques da Página
-
-- **Showcase Interativo no Scroll:** Animação controlada pela rolagem usando HTML5 `<canvas>` para apresentar as telas do aplicativo em destaque.
-- **Design Focado em Acessibilidade:** Uso da tipografia *Atkinson Hyperlegible* (projetada para alta legibilidade), HTML semântico, atributos ARIA e alto contraste.
-- **Distribuição do Aplicativo:** Acesso direto ao download do APK da versão Android e link para formulário de feedback dos usuários.
-- **Apresentação Institucional:** Detalhamento do público atendido (PcD, idosos, gestantes e TEA), tecnologias integradas (OpenStreetMap, Google Gemini e Supabase) e canais de contato.
+Official landing page for **IncluZone**, developed as part of the Systems Development Capstone Project (TCC) at **Etec** (Brazil). The website introduces the accessible parking mapping platform, hosts the Android APK download, and directs users to the project feedback form.
 
 ---
 
-## 🛠️ Tecnologias Utilizadas
+## ✨ Highlights
+
+- **Scroll-Driven Interactive Showcase:** Smooth scroll-controlled animation built with HTML5 `<canvas>` to showcase the app's screens in motion.
+- **Accessibility-First Design:** Built with the *Atkinson Hyperlegible* typeface (designed for maximum legibility), semantic HTML, ARIA attributes, and high contrast.
+- **App Distribution:** Direct download link for the Android APK release alongside a user feedback survey.
+- **Project Overview:** Clear presentation of target groups (PwD, elderly, pregnant women, and ASD), integrated technologies (OpenStreetMap, Google Gemini, and Supabase), and official contact channels.
+
+---
+
+## 🛠️ Tech Stack
 
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
@@ -28,21 +32,21 @@ Landing page oficial do **IncluZone**, desenvolvida como parte do Trabalho de Co
 
 ---
 
-## 📁 Estrutura de Arquivos
+## 📁 File Structure
 
 ```text
-├── assets/        # Imagens, logos, ícones e recursos visuais
-├── index.html     # Estrutura semântica e metadados (Open Graph / SEO)
-├── style.css      # Estilização responsiva e animações visuais
-├── script.js      # Interatividade, animações no scroll e modal de instalação
-└── vercel.json    # Configurações de deploy na Vercel
+├── assets/        # Images, logos, icons, and visual assets
+├── index.html     # Semantic markup and Open Graph / SEO metadata
+├── style.css      # Responsive styling and visual transitions
+├── script.js      # Interactivity, scroll animations, and install modal
+└── vercel.json    # Vercel deployment configuration
 ```
 
 ---
 
-## 🚀 Como Visualizar Localmente
+## 🚀 Running Locally
 
-Por ser uma aplicação front-end estática sem dependências externas de build, basta clonar o repositório e abrir o `index.html` no navegador (ou rodar com a extensão **Live Server** no VS Code):
+Since this is a dependency-free static front-end site, just clone the repository and open `index.html` in your browser (or launch it with the **Live Server** extension in VS Code):
 
 ```bash
 git clone [https://github.com/mateusmenezesdev/incluzone-web.git](https://github.com/mateusmenezesdev/incluzone-web.git)
@@ -50,8 +54,8 @@ git clone [https://github.com/mateusmenezesdev/incluzone-web.git](https://github
 
 ---
 
-## 🔗 Links do Projeto
+## 🔗 Project Links
 
-- 🌐 **Site no ar:** [incluzone.vercel.app](https://incluzone.vercel.app/)
-- 📱 **Código-fonte do aplicativo (Flutter):** [mateusmenezesdev/incluzone-app](https://github.com/mateusmenezesdev/incluzone-app)
+- 🌐 **Live website:** [incluzone.vercel.app](https://incluzone.vercel.app/)
+- 📱 **Mobile app source code (Flutter):** [mateusmenezesdev/incluzone-app](https://github.com/mateusmenezesdev/incluzone-app)
 - 📸 **Instagram:** [@incluzone.tcc](https://www.instagram.com/incluzone.tcc/)
